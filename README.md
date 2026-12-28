@@ -48,7 +48,7 @@ New accounts sign in with a Google app of your own, created in a Google Cloud pr
    * Application type: **Web application**.
    * Authorized redirect URIs: `https://drive.signinserver.com/callback`
    * Select **Create**, and copy the **Client ID** and **Client secret**, or download the JSON: Google doesn't show the secret again. A new client can take a few minutes to start working.
-8. In Kodi, add an account in the Google Drive add-on. On https://drive.signinserver.com, enter the code, open **Google Drive: sign in with your own Google app (advanced)**, paste the client ID and secret, and select **Continue**.
+8. In Kodi, add an account in the Google Drive add-on. On https://drive.signinserver.com, enter the code, select **Continue**, paste the client ID and secret, and select **Continue** again. The code lasts 3 minutes, so have both ready first.
 9. Google says it hasn't verified the app: it's yours. Select **Advanced**, then **Go to (your app's name)**, and allow access.
 
 Kodi keeps your app's client ID and secret with the account and renews the sign-in with Google directly, without the sign-in server. The sign-in server only holds them in memory during the sign-in, and never stores them. You can use the same app on all your Kodi devices. Removing the account in Kodi can revoke its access; deleting the project ends it for every device.
