@@ -1,11 +1,9 @@
 # Google Drive for Kodi
 
-> **Google is blocking new sign-ins until it verifies the add-on.**
-> On October 31, 2026, accounts added before the new sign-in server (drive-login.herokuapp.com) stopped working: they were linked to the add-on's old Google app, which has been retired.
-> * Until Google verifies the add-on's new app, it shows "This app is blocked" to new users of that app. We're working on the verification and will announce it in [this issue](https://github.com/cguZZman/plugin.googledrive/issues/357).
-> * The verification requires a security review that costs $675 every year. If you'd like to help make it happen, you can support the project on **[GitHub Sponsors](https://github.com/sponsors/cguZZman)**.
-> * Meanwhile, you can sign in with a Google app of your own: see **[Signing in with your own Google app](#signing-in-with-your-own-google-app)** (version 1.6.13 or later, about 10 minutes).
-> * Accounts already added through https://drive.signinserver.com keep working; you don't need to do anything.
+> **To add a Google Drive account, sign in with a Google app of your own.** It's free and takes about 10 minutes: see **[Signing in with your own Google app](#signing-in-with-your-own-google-app)** (version 1.6.13 or later).
+> * The add-on's shared Google app doesn't take new sign-ins: Google shows "This app is blocked". There are no plans to change that.
+> * Accounts already added through https://drive.signinserver.com don't need to do anything for now. If Kodi asks you to sign in again, use your own Google app.
+> * Accounts added before October 31, 2026 through the old sign-in server (drive-login.herokuapp.com) no longer work: add them again with your own Google app.
 > * **Kodi 17 or 18:** no longer supported. Please update Kodi to version 19 or later.
 
 Play the videos, music and pictures in your Google Drive on Kodi.
@@ -32,7 +30,7 @@ Videos play in their original quality: Google's API only gives access to the ori
 
 ## Signing in with your own Google app
 
-Instead of the add-on's Google app, you can sign in with one of your own, created in a Google Cloud project. Your sign-in then doesn't depend on the add-on's app: use it while Google blocks new sign-ins to the add-on's app, or if you prefer your own. It's free, takes about 10 minutes, and needs Google Drive 1.6.13 or later.
+New accounts sign in with a Google app of your own, created in a Google Cloud project, because the add-on's shared app doesn't take new sign-ins. Your sign-in then depends only on you. It's free, takes about 10 minutes, and needs Google Drive 1.6.13 or later.
 
 1. Open the [Google Cloud console](https://console.cloud.google.com) with any Google account and create a project (for example "My Kodi").
 2. In **APIs & Services → Library**, find **Google Drive API** and select **Enable**.
@@ -67,4 +65,4 @@ New versions reach [my repository](https://github.com/cguZZman/repository.plugin
 
 ## Support this project
 
-The add-ons and the sign-in service are free and open source, and run by one developer for everyone using Google Drive, OneDrive and Dropbox in Kodi. Keeping the service online, and the add-ons working as the services change, takes time and money. This year's goal is **$840**: the security review Google requires every year so the Google Drive add-on can keep signing in ($675), plus domains, hosting, payment fees and taxes. If you find them useful, you can support the project on **[GitHub Sponsors](https://github.com/sponsors/cguZZman)**, monthly or once.
+The add-ons and the sign-in service are free and open source, and run by one developer for everyone using Google Drive, OneDrive, Dropbox and pCloud in Kodi. Keeping the service online, and the add-ons working as the services change, takes time and money. If you find them useful, you can support the project on **[GitHub Sponsors](https://github.com/sponsors/cguZZman)**, monthly or once.
