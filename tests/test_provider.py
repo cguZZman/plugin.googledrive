@@ -191,6 +191,65 @@ class SubtreeListingTest(unittest.TestCase):
         self.assertEqual([c[1]['q'] for c in d.calls], ["'root' in parents and not trashed"])
 
 
+class SourceShortcutsTest(unittest.TestCase):
+    """Kodi's library scan follows every folder of a source, by path."""
+
+    class Drive(TreeDrive):
+        def __init__(self, tree):
+            super(SourceShortcutsTest.Drive, self).__init__(tree)
+            self.source_mode = True
+            cache = {}
+            self._items_cache = unittest.mock.MagicMock(get=cache.get, set=cache.__setitem__)
+
+        def get(self, url, parameters=None, **kwargs):
+            import re
+            if url != '/files':
+                return {}
+            if "'root' in parents" in parameters['q']:
+                # Drive takes 'root' in queries and gives the root folder's real id in the files.
+                parameters = dict(parameters, q=parameters['q'].replace("'root'", "'ROOT'"))
+            response = super(SourceShortcutsTest.Drive, self).get(url, parameters, **kwargs)
+            name = re.search(r"name = '([^']+)'", parameters['q'])
+            if name:
+                response['files'] = [f for f in response['files'] if f['name'] == name.group(1)]
+            return response
+
+    @staticmethod
+    def shortcut(name, target):
+        return drive_file('s-' + name, name, 'application/vnd.google-apps.shortcut', shortcutDetails={'targetId': target, 'targetMimeType': FOLDER})
+
+    def scan(self, d):
+        found, pending = [], ['/']
+        while pending:
+            path = pending.pop()
+            self.assertLess(path.count('/'), 8, 'endless tree: ' + path)
+            for item in d.get_folder_items(path=path):
+                if 'folder' in item:
+                    pending.append(path + item['name'] + '/')
+                else:
+                    found.append(path + item['name'])
+        return sorted(found)
+
+    def test_shortcuts_to_other_folders_are_followed(self):
+        tree = tree_of({'ROOT': [('A', 'A/'), ('B', 'B/')], 'A': [('a', 'a.mp4')], 'B': [('b', 'b.mp4')]})
+        for f in tree['ROOT']:
+            f['name'] = f['name'].rstrip('/')
+        tree['A'].append(self.shortcut('other', 'B'))
+        self.assertEqual(self.scan(self.Drive(tree)), ['/A/a.mp4', '/A/other/b.mp4', '/B/b.mp4'])
+
+    def test_shortcuts_to_a_folder_above_are_left_out(self):
+        tree = tree_of({'ROOT': [('A', 'A/'), ('B', 'B/')], 'A': [('a', 'a.mp4'), ('C', 'C/')], 'B': [('b', 'b.mp4')], 'C': [('c', 'c.mp4')]})
+        for files in tree.values():
+            for f in files:
+                f['name'] = f['name'].rstrip('/')
+        # To itself, to the folder above, to the root (also from the root), and in a circle between two folders.
+        tree['C'] += [self.shortcut('self', 'C'), self.shortcut('up', 'A'), self.shortcut('top', 'ROOT')]
+        tree['ROOT'].append(self.shortcut('home', 'ROOT'))
+        tree['A'].append(self.shortcut('toB', 'B'))
+        tree['B'].append(self.shortcut('toA', 'A'))
+        self.assertEqual(self.scan(self.Drive(tree)), ['/A/C/c.mp4', '/A/a.mp4', '/A/toB/b.mp4', '/B/b.mp4', '/B/toA/C/c.mp4', '/B/toA/a.mp4'])
+
+
 class SharedDriveThroughShortcutTest(unittest.TestCase):
     """A My Drive shortcut to a folder in a shared drive: its files are listed only with that drive's parameters."""
 

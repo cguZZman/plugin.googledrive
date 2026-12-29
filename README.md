@@ -18,7 +18,7 @@ Play the videos, music and pictures in your Google Drive on Kodi.
 * Use Google Drive as a source in Kodi's file manager (add `http://localhost:8587/source/` as a source)
 * Read-only: the add-on never changes or deletes your files
 * Sign in from your phone or computer with a short code shown in Kodi: your password is only entered on Google's pages
-* Optionally, sign in with your own Google Cloud app
+* Your sign-in depends only on you: new accounts use [a Google app of your own](#signing-in-with-your-own-google-app)
 
 This program is not affiliated with or sponsored by Google.
 

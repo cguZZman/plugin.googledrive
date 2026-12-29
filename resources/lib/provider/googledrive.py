@@ -184,7 +184,23 @@ class GoogleDrive(Provider):
             return
         items = []
         items.extend(self.process_files(files, parameters, on_items_page_completed, include_download_info, on_before_add_item=on_before_add_item))
+        if self.source_mode and path:
+            items = self._without_loops(items, path)
         return items
+
+    def _without_loops(self, items, path):
+        # A shortcut to a folder that contains it would be an endless tree for Kodi's library scan, which follows every
+        # folder of a source: it is left out. Folders are known by their id, as each turn of the loop has a new path.
+        if not any('folder' in item for item in items):
+            return items
+        above = set()
+        path = path.rstrip('/')
+        while path:
+            folder = self.get_item_by_path(path)
+            # The parent too: for the first folder it is the root, by its real id.
+            above.update((folder['id'], folder['parent']))
+            path = path[:path.rfind('/')]
+        return [item for item in items if 'folder' not in item or (item['id'] not in above and item['id'] != item['parent'])]
     
     # Next page tokens of a shared drive's folder reached through a shortcut carry the drive: "drive:<id>:<token>".
     _DRIVE_PAGE_TOKEN = 'drive:'
