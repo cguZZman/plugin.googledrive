@@ -143,9 +143,9 @@ class GoogleDrive(Provider):
         return True
 
     def _get_field_parameters(self):
-        file_fileds = 'id,name,modifiedTime,size,mimeType'
+        file_fileds = 'id,name,modifiedTime,size,mimeType,parents,shortcutDetails'
         if not self.source_mode:
-            file_fileds = file_fileds + ',description,hasThumbnail,thumbnailLink,owners(permissionId),parents,trashed,imageMediaMetadata(width),videoMediaMetadata,shortcutDetails'
+            file_fileds = file_fileds + ',description,hasThumbnail,thumbnailLink,owners(permissionId),trashed,imageMediaMetadata(width),videoMediaMetadata'
         return file_fileds
         
     # Parent folders per query when listing a tree for library exports (list_subtree).

@@ -72,6 +72,24 @@ class GoogleDriveProviderTest(unittest.TestCase):
         self.assertEqual([s['id'] for s in d.get_subtitles(None, "Movie's.mkv")], ['s1'])
         self.assertEqual(d.calls[0][1]['q'], "name contains 'Movie\\'s' and not trashed")
 
+    def test_source_mode_asks_for_the_parent_folder_and_shortcut_target(self):
+        # Without parents every item seemed to be in the root, and the subtitles of a video in a folder were not found (#359).
+        # Without shortcutDetails a shortcut to a folder was listed as a file.
+        class SourceDrive(FakeGoogleDrive):
+            # Like Drive: only the requested fields come back.
+            def get(self, url, parameters=None, **kwargs):
+                response = super().get(url, parameters, **kwargs)
+                fields = parameters['fields'][len('files('):].split(')')[0].split(',')
+                return dict(response, files=[{k: v for k, v in f.items() if k in fields} for f in response['files']])
+        d = SourceDrive([{'kind': 'drive#fileList', 'files': [
+            drive_file('v', 'Movie.mkv'),
+            drive_file('s', 'More', 'application/vnd.google-apps.shortcut', shortcutDetails={'targetId': 't', 'targetMimeType': FOLDER})]}])
+        d.source_mode = True
+        video, shortcut = d.get_folder_items(item_id='folder')
+        self.assertEqual(video['parent'], 'folder')
+        self.assertEqual(shortcut['id'], 't')
+        self.assertIn('folder', shortcut)
+
     def test_folders_are_listed_a_page_at_a_time(self):
         d = FakeGoogleDrive([
             {'kind': 'drive#fileList', 'files': [drive_file('a', 'a.mp4')], 'nextPageToken': 'p2'},
